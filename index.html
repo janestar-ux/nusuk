@@ -4155,6 +4155,48 @@ footer {
   </div>
 </footer>
 
+<!-- ── AI COMPANION (FLOATING) ── -->
+<div class="ai-fab" id="ai-fab">
+  <div class="ai-fab-label">AI Hajj Companion</div>
+  <button class="ai-fab-btn" id="ai-fab-btn" aria-label="Open AI Companion">
+    <span class="fab-icon">🤲</span>
+    <div class="ai-pulse"></div>
+  </button>
+</div>
+
+<div class="ai-chat-window" id="ai-chat-window">
+  <div class="ai-chat-header">
+    <div class="ai-avatar">🕌</div>
+    <div class="ai-header-info">
+      <h4>Nusuk AI Companion</h4>
+      <p>Your personal Hajj & Umrah guide</p>
+    </div>
+    <div class="ai-status"></div>
+    <button class="ai-chat-close" id="ai-chat-close">✕</button>
+  </div>
+  <div class="ai-chat-messages" id="ai-messages">
+    <div class="msg ai">
+      <div class="msg-avatar">🕌</div>
+      <div>
+        <div class="msg-bubble">As-salamu alaykum! 🌙 I'm your Nusuk AI Companion. I can help you with Hajj & Umrah rituals, du'as, packing, visa info, hotel recommendations, and anything else for your pilgrimage. How can I assist you today?</div>
+        <div class="msg-time">Just now</div>
+      </div>
+    </div>
+  </div>
+  <div class="ai-quick-replies" id="quick-replies">
+    <button class="quick-reply">📋 Umrah steps</button>
+    <button class="quick-reply">🕋 Hajj steps</button>
+    <button class="quick-reply">🧳 What to pack</button>
+    <button class="quick-reply">📍 My Meeqat point</button>
+    <button class="quick-reply">🤲 Talbiyah du'a</button>
+    <button class="quick-reply">💊 Health tips</button>
+  </div>
+  <div class="ai-chat-input-row">
+    <input class="ai-input" id="ai-input" type="text" placeholder="Ask anything about Hajj & Umrah…">
+    <button class="ai-send-btn" id="ai-send-btn">➤</button>
+  </div>
+</div>
+
 <script>
 // ── Nav hamburger ──
 const hamburger = document.getElementById('hamburger');
@@ -4310,6 +4352,22 @@ setTimeout(alignFab, 500);
   const mapEl = document.getElementById('meeqatMap');
 
   const isTouchDevice = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+  let autoTimer = null;
+  let autoIdx = 1;
+  const totalCards = cards.length || 5;
+
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  }
+
+  function startCycle() {
+    stopAuto();
+    autoTimer = setInterval(function() {
+      autoIdx = (autoIdx % totalCards) + 1;
+      setActive(autoIdx);
+    }, 2500);
+  }
 
   function setActive(idx, skipScroll) {
     cards.forEach(c => c.classList.remove('active'));
@@ -4499,48 +4557,18 @@ async function sendMessage() {
   document.getElementById('ai-send-btn').disabled = false;
   document.getElementById('ai-input').focus();
 }
-</script>
-<!-- ── AI COMPANION (FLOATING) ── -->
-<div class="ai-fab" id="ai-fab">
-  <div class="ai-fab-label">AI Hajj Companion</div>
-  <button class="ai-fab-btn" onclick="toggleChat()" aria-label="Open AI Companion">
-    <span class="fab-icon">🤲</span>
-    <div class="ai-pulse"></div>
-  </button>
-</div>
 
-<div class="ai-chat-window" id="ai-chat-window">
-  <div class="ai-chat-header">
-    <div class="ai-avatar">🕌</div>
-    <div class="ai-header-info">
-      <h4>Nusuk AI Companion</h4>
-      <p>Your personal Hajj & Umrah guide</p>
-    </div>
-    <div class="ai-status"></div>
-    <button class="ai-chat-close" onclick="toggleChat()">✕</button>
-  </div>
-  <div class="ai-chat-messages" id="ai-messages">
-    <div class="msg ai">
-      <div class="msg-avatar">🕌</div>
-      <div>
-        <div class="msg-bubble">As-salamu alaykum! 🌙 I'm your Nusuk AI Companion. I can help you with Hajj & Umrah rituals, du'as, packing, visa info, hotel recommendations, and anything else for your pilgrimage. How can I assist you today?</div>
-        <div class="msg-time">Just now</div>
-      </div>
-    </div>
-  </div>
-  <div class="ai-quick-replies" id="quick-replies">
-    <button class="quick-reply" onclick="sendQuick(this)">📋 Umrah steps</button>
-    <button class="quick-reply" onclick="sendQuick(this)">🕋 Hajj steps</button>
-    <button class="quick-reply" onclick="sendQuick(this)">🧳 What to pack</button>
-    <button class="quick-reply" onclick="sendQuick(this)">📍 My Meeqat point</button>
-    <button class="quick-reply" onclick="sendQuick(this)">🤲 Talbiyah du'a</button>
-    <button class="quick-reply" onclick="sendQuick(this)">💊 Health tips</button>
-  </div>
-  <div class="ai-chat-input-row">
-    <input class="ai-input" id="ai-input" type="text" placeholder="Ask anything about Hajj & Umrah…" onkeydown="if(event.key==='Enter')sendMessage()">
-    <button class="ai-send-btn" id="ai-send-btn" onclick="sendMessage()">➤</button>
-  </div>
-</div>
+// ── Wire AI Companion events ──
+document.getElementById('ai-fab-btn').addEventListener('click', toggleChat);
+document.getElementById('ai-chat-close').addEventListener('click', toggleChat);
+document.getElementById('ai-send-btn').addEventListener('click', sendMessage);
+document.getElementById('ai-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') sendMessage();
+});
+document.querySelectorAll('.quick-reply').forEach(function(btn) {
+  btn.addEventListener('click', function() { sendQuick(btn); });
+});
+</script>
 
 </body>
 </html>
